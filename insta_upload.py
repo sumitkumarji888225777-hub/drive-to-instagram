@@ -6,7 +6,7 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
 UPLOADED_FILE = "uploaded.json"
-GRAPH_URL = "https://graph.instagram.com/v25.0"
+GRAPH_URL = "https://graph.facebook.com/v25.0"
 
 def get_drive_service():
     creds = Credentials(
