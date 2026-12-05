@@ -55,6 +55,38 @@ def list_videos_recursive(service, folder_id, visited=None):
             break
     return videos
 
+
+def generate_ai_caption(video_url, fallback_caption):
+    import base64
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return fallback_caption
+    try:
+        r = requests.get(video_url, timeout=90)
+        r.raise_for_status()
+        if len(r.content) > 18 * 1024 * 1024:
+            return fallback_caption
+        b64 = base64.b64encode(r.content).decode("utf-8")
+        prompt = (
+            "Watch this short video carefully and write a funny, engaging Hinglish Instagram Reel "
+            "caption (2-3 short lines with emojis) followed by 8-10 relevant hashtags. "
+            "Return ONLY the final caption text."
+        )
+        res = requests.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}",
+            json={"contents": [{"parts": [
+                {"inline_data": {"mime_type": "video/mp4", "data": b64}},
+                {"text": prompt}
+            ]}]},
+            timeout=90
+        )
+        res.raise_for_status()
+        text = res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+        return text or fallback_caption
+    except Exception as e:
+        print(f"AI caption fallback: {e}")
+        return fallback_caption
+
 def upload_reel(ig_user_id, access_token, video_url, caption):
     create_res = requests.post(
         f"{GRAPH_URL}/{ig_user_id}/media",
@@ -116,8 +148,8 @@ def main():
 
     file_id = next_video["id"]
     title = os.path.splitext(next_video["name"])[0]
-    caption = f"{title} #reels #shorts"
     video_url = f"https://drive.google.com/uc?export=download&id={file_id}"
+    caption = generate_ai_caption(video_url, f"{title} #reels #shorts")
 
     print(f"Uploading to Instagram: {next_video['name']} ({file_id})")
     upload_reel(

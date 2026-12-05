@@ -30,6 +30,7 @@ jobs:
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
           IG_USER_ID: "17841463168338087"
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DRIVE_FOLDER_ID: "1kW_h4LeGRlihB73Ce_OFsbCGMv5_PhQV"
         run: python insta_upload.py
 
